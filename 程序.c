@@ -17,6 +17,11 @@ typedef struct Student {
 
 Stu* head = NULL;
 
+static void clearInput(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) { }
+}
+
 // 计算总评
 void calcTotal(Stu* s) {
     s->total = s->attend * 0.10 + s->homework * 0.05
@@ -25,10 +30,11 @@ void calcTotal(Stu* s) {
 }
 
 // 创建新节点
-Stu* createStu(char* id, char* name, float a, float h, float g, float m, float f) {
+Stu* createStu(const char* id, const char* name, float a, float h, float g, float m, float f) {
     Stu* p = (Stu*)malloc(sizeof(Stu));
-    strcpy(p->id, id);
-    strcpy(p->name, name);
+    if (p == NULL) return NULL;
+    snprintf(p->id, sizeof(p->id), "%s", id);
+    snprintf(p->name, sizeof(p->name), "%s", name);
     p->attend = a;
     p->homework = h;
     p->groupWork = g;
@@ -219,11 +225,21 @@ int main() {
 
     while (1) {
         menu();
-        scanf("%d", &op);
+        if (scanf("%d", &op) != 1) {
+        if (feof(stdin)) break;
+        printf("请输入数字编号！\n");
+        clearInput();
+        continue;
+    }
         switch (op) {
         case 1:
             printf("学号 姓名 出勤 作业 小组作业 期中 期末：");
-            scanf("%s %s %f %f %f %f %f", id, name, &a, &h, &g, &m, &f);
+            if (scanf("%19s %29s %f %f %f %f %f",
+                      id, name, &a, &h, &g, &m, &f) != 7) {
+                printf("输入格式错误！\n");
+                clearInput();
+                break;
+            }
             addStu(createStu(id, name, a, h, g, m, f));
             printf("添加成功！\n");
             break;
